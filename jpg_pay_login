@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK Pay - Login & Register</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #4b0082, #8a2be2, #00bfff);
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #5d00c4, #8f00ff);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(93, 0, 196, 0.35);
+    }
+
+    .logo-badge .ok {
+      font-size: 28px;
+      line-height: 1;
+      background: linear-gradient(90deg, #ffde59, #ff4081, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge .pay {
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .tabs {
+      display: flex;
+      background: #f1f0f5;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .tab.active {
+      background: #6c00e6;
+      color: #fff;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #6c00e6;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 14px;
+      color: #444;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .options a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .agree {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6c00e6, #0099ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .support {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .support a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0b875b;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-badge">
+        <span class="ok">ok</span>
+        <span class="pay">PAY</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabLogin" onclick="switchMode('login')">Sign In</button>
+      <button type="button" class="tab" id="tabRegister" onclick="switchMode('register')">Register</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleSubmit(event)">
+      <div class="input-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter phone number" maxlength="10" required />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password 🔑</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <div class="input-group">
+        <label for="pin">Enter 6 Digit PIN</label>
+        <input type="password" id="pin" placeholder="6-digit PIN" maxlength="6" pattern="\d{6}" inputmode="numeric" required />
+      </div>
+
+      <div class="options">
+        <label>
+          <input type="checkbox" id="remember" />
+          Remember me
+        </label>
+        <a href="#" onclick="forgotPassword(event)">Forget password?</a>
+      </div>
+
+      <label class="agree">
+        <input type="checkbox" id="agree" required />
+        I agree to the Terms & Conditions
+      </label>
+
+      <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+      <div class="msg" id="message"></div>
+    </form>
+
+    <div class="support">
+      Need help? <a href="#" onclick="openSupport(event)">OK Pay Support</a>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'login';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('submitBtn').textContent = mode === 'login' ? 'Sign In' : 'Register';
+      document.getElementById('message').textContent = '';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value.trim();
+      const pin = document.getElementById('pin').value.trim();
+      const msg = document.getElementById('message');
+
+      if (!/^\d{6}$/.test(pin)) {
+        msg.style.color = '#d93025';
+        msg.textContent = 'Please enter a valid 6-digit PIN.';
+        return;
+      }
+      <html></html><body style="background-color:powderblue;"></body>
+
+      msg.style.color = '#0b875b';
+      if (currentMode === 'login') {
+        msg.textContent = `real: Signed in with ${phone}`;
+      } else {
+        msg.textContent = `real: Registered successfully for ${phone}`;
+      }
+    }
+
+    function forgotPassword(e) {
+      e.preventDefault();
+      alert('Reset link real: Connect this button to your backend API.');
+    }
+
+    function openSupport(e) {
+      e.preventDefault();
+      alert('OK Pay Support real: Add your support email or WhatsApp/Telegram link here.');
+    }
+  </script>
+
+</body>  
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK Pay - Login & Register</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #4b0082, #8a2be2, #00bfff);
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #5d00c4, #8f00ff);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(93, 0, 196, 0.35);
+    }
+
+    .logo-badge .ok {
+      font-size: 28px;
+      line-height: 1;
+      background: linear-gradient(90deg, #ffde59, #ff4081, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge .pay {
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .tabs {
+      display: flex;
+      background: #f1f0f5;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .tab.active {
+      background: #6c00e6;
+      color: #fff;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #6c00e6;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 14px;
+      color: #444;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .options a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .agree {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6c00e6, #0099ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .support {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .support a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0b875b;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-badge">
+        <span class="ok">ok</span>
+        <span class="pay">PAY</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabLogin" onclick="switchMode('login')">Sign In</button>
+      <button type="button" class="tab" id="tabRegister" onclick="switchMode('register')">Register</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleSubmit(event)">
+      <div class="input-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter phone number" maxlength="10" required />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password 🔑</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <div class="input-group">
+        <label for="pin">Enter 6 Digit PIN</label>
+        <input type="password" id="pin" placeholder="6-digit PIN" maxlength="6" pattern="\d{6}" inputmode="numeric" required />
+      </div>
+
+      <div class="options">
+        <label>
+          <input type="checkbox" id="remember" />
+          Remember me
+        </label>
+        <a href="#" onclick="forgotPassword(event)">Forget password?</a>
+      </div>
+
+      <label class="agree">
+        <input type="checkbox" id="agree" required />
+        I agree to the Terms & Conditions
+      </label>
+
+      <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+      <div class="msg" id="message"></div>
+    </form>
+
+    <div class="support">
+      Need help? <a href="#" onclick="openSupport(event)">OK Pay Support</a>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'login';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('submitBtn').textContent = mode === 'login' ? 'Sign In' : 'Register';
+      document.getElementById('message').textContent = '';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value.trim();
+      const pin = document.getElementById('pin').value.trim();
+      const msg = document.getElementById('message');
+
+      if (!/^\d{6}$/.test(pin)) {
+        msg.style.color = '#d93025';
+        msg.textContent = 'Please enter a valid 6-digit PIN.';
+        return;
+      }
+
+      msg.style.color = '#0b875b';
+      if (currentMode === 'login') {
+        msg.textContent = `real: Signed in with ${phone}`;
+      } else {
+        msg.textContent = `real: Registered successfully for ${phone}`;
+      }
+    }
+
+    function forgotPassword(e) {
+      e.preventDefault();
+      alert('Reset link real: Connect this button to your backend API.');
+    }
+
+    function openSupport(e) {
+      e.preventDefault();
+      alert('OK Pay Support real: Add your support email or WhatsApp/Telegram link here.');
+    }
+  </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK Pay - Login & Register</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #4b0082, #8a2be2, #00bfff);
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #5d00c4, #8f00ff);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(93, 0, 196, 0.35);
+    }
+
+    .logo-badge .ok {
+      font-size: 28px;
+      line-height: 1;
+      background: linear-gradient(90deg, #ffde59, #ff4081, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge .pay {
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .tabs {
+      display: flex;
+      background: #f1f0f5;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .tab.active {
+      background: #6c00e6;
+      color: #fff;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #6c00e6;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 14px;
+      color: #444;
+    }
+
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .options a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .agree {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #6c00e6, #0099ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .support {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .support a {
+      color: #6c00e6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0b875b;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">
+      <div class="logo-badge">
+        <span class="ok">ok</span>
+        <span class="pay">PAY</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabLogin" onclick="switchMode('login')">Sign In</button>
+      <button type="button" class="tab" id="tabRegister" onclick="switchMode('register')">Register</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleSubmit(event)">
+      <div class="input-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="Enter phone number" maxlength="10" required />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password 🔑</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <div class="input-group">
+        <label for="pin">Enter 6 Digit PIN</label>
+        <input type="password" id="pin" placeholder="6-digit PIN" maxlength="6" pattern="\d{6}" inputmode="numeric" required />
+      </div>
+
+      <div class="options">
+        <label>
+          <input type="checkbox" id="remember" />
+          Remember me
+        </label>
+        <a href="#" onclick="forgotPassword(event)">Forget password?</a>
+      </div>
+
+      <label class="agree">
+        <input type="checkbox" id="agree" required />
+        I agree to the Terms & Conditions
+      </label>
+
+      <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+      <div class="msg" id="message"></div>
+    </form>
+
+    <div class="support">
+      Need help? <a href="#" onclick="openSupport(event)">OK Pay Support</a>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'login';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('submitBtn').textContent = mode === 'login' ? 'Sign In' : 'Register';
+      document.getElementById('message').textContent = '';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value.trim();
+      const pin = document.getElementById('pin').value.trim();
+      const msg = document.getElementById('message');
+
+      if (!/^\d{6}$/.test(pin)) {
+        msg.style.color = '#d93025';
+        msg.textContent = 'Please enter a valid 6-digit PIN.';
+        ret
